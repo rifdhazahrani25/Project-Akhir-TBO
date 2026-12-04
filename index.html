@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unrestricted Grammar (Type-0) — Teori Bahasa & Automata</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            butterBg: '#FFFDF5',
+            butterLight: '#FEF9C3',
+            butterSoft: '#FFF3B0',
+            butterAccent: '#FDE68A',
+            pinkSoft: '#FCE7F3',
+            pinkMid: '#FBCFE8',
+            pinkDeep: '#BE185D',
+            pinkAction: '#DB2777',
+            charcoal: '#292524',
+            charcoalMuted: '#57534E',
+          },
+          boxShadow: {
+            warm: '0 10px 30px -5px rgba(217, 119, 6, 0.08), 0 4px 12px -2px rgba(219, 39, 119, 0.05)',
+            warmLg: '0 20px 40px -12px rgba(217, 119, 6, 0.12), 0 8px 20px -6px rgba(219, 39, 119, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFDF5;
+      color: #292524;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(252, 231, 243, 0.65) 0%, transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(255, 243, 176, 0.75) 0%, transparent 40%),
+        radial-gradient(rgba(217, 119, 6, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    .soft-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 207, 232, 0.85);
+      box-shadow: 0 10px 30px -6px rgba(190, 24, 93, 0.06), 0 4px 12px -2px rgba(245, 158, 11, 0.07);
+    }
+
+    .tape-cell {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .head-bob {
+      animation: floatBob 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-pinkMid selection:text-pinkDeep">
+
+  <!-- Sticky Minimalist Navigation -->
+  <header class="sticky top-0 z-50 border-b border-pinkMid/70 bg-butterBg/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-butterSoft to-pinkSoft border border-pinkMid font-mono text-sm font-extrabold text-pinkDeep shadow-sm group-hover:scale-105 transition">
+          T-0
+        </div>
+        <div>
+          <span class="block text-sm font-extrabold tracking-tight text-charcoal">
+            Chomsky<span class="text-pinkAction">.Studio</span>
+          </span>
+          <span class="block text-[11px] font-medium text-charcoalMuted">Teori Bahasa &amp; Automata</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1.5 text-sm font-semibold text-charcoalMuted">
+        <a href="#pengertian" class="rounded-full px-3.5 py-2 hover:bg-butterSoft/80 hover:text-charcoal transition">1. Pengertian</a>
+        <a href="#hierarki" class="rounded-full px-3.5 py-2 hover:bg-pinkSoft hover:text-pinkDeep transition">2. Hierarki Chomsky</a>
+        <a href="#produksi" class="rounded-full px-3.5 py-2 hover:bg-butterSoft/80 hover:text-charcoal transition">3. Aturan Produksi</a>
+        <a href="#turing" class="rounded-full px-3.5 py-2 hover:bg-pinkSoft hover:text-pinkDeep transition">4. Turing Machine</a>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobileMenuBtn" aria-label="Buka Menu Navigasi" class="md:hidden rounded-2xl border border-pinkMid bg-pinkSoft/70 p-2.5 text-pinkDeep hover:bg-pinkSoft transition">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden border-t border-pinkMid/60 bg-butterBg px-4 py-3 md:hidden">
+      <div class="flex flex-col space-y-1.5 text-sm font-semibold text-charcoal">
+        <a href="#pengertian" class="mobile-link rounded-xl px-3.5 py-2.5 hover:bg-butterSoft">1. Apa itu Unrestricted Grammar?</a>
+        <a href="#hierarki" class="mobile-link rounded-xl px-3.5 py-2.5 hover:bg-pinkSoft hover:text-pinkDeep">2. Perbedaan Hierarki Chomsky</a>
+        <a href="#produksi" class="mobile-link rounded-xl px-3.5 py-2.5 hover:bg-butterSoft">3. Cara Kerja Aturan Produksi</a>
+        <a href="#turing" class="mobile-link rounded-xl px-3.5 py-2.5 hover:bg-pinkSoft hover:text-pinkDeep">4. Mesin Pengenal (Turing Machine)</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="relative overflow-hidden border-b border-pinkMid/60 pt-12 pb-16 sm:pt-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mx-auto max-w-3xl text-center">
+        <!-- Soft Badge -->
+        <div class="mb-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-pinkMid bg-pinkSoft/80 px-4 py-1.5 text-xs font-bold text-pinkDeep shadow-sm">
+          <span>Hierarki Chomsky &bull; Tipe 0</span>
+          <span class="text-pinkDeep/40">|</span>
+          <span class="font-mono">Recursively Enumerable</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-charcoal sm:text-5xl lg:text-[54px] lg:leading-[1.15]">
+          Unrestricted Grammar
+          <span class="mt-1.5 inline-block rounded-2xl bg-gradient-to-r from-butterSoft via-butterAccent to-pinkSoft px-4 py-1 text-pinkDeep border border-pinkMid/80">
+            (Type-0)
+          </span>
+        </h1>
+
+        <p class="mt-5 text-base leading-relaxed text-charcoalMuted sm:text-lg">
+          Memahami tata bahasa paling bebas dalam Hierarki Chomsky &amp; cara kerja <strong class="font-bold text-pinkDeep">Turing Machine</strong> secara visual, bertahap, dan mudah dipahami.
+        </p>
+
+        <!-- Quick-Jump Pills -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+          <a href="#pengertian" class="rounded-full border border-amber-300 bg-butterSoft/90 px-4 py-2.5 text-xs sm:text-sm font-bold text-charcoal shadow-sm hover:bg-butterAccent transition">
+            01. Konsep &amp; 4-Tuple
+          </a>
+          <a href="#hierarki" class="rounded-full border border-pinkMid bg-pinkSoft/90 px-4 py-2.5 text-xs sm:text-sm font-bold text-pinkDeep shadow-sm hover:bg-pinkMid/70 transition">
+            02. Cincin Hierarki Chomsky
+          </a>
+          <a href="#produksi" class="rounded-full border border-amber-300 bg-butterSoft/90 px-4 py-2.5 text-xs sm:text-sm font-bold text-charcoal shadow-sm hover:bg-butterAccent transition">
+            03. Simulator Derivasi
+          </a>
+          <a href="#turing" class="rounded-full bg-pinkAction px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-warm hover:bg-pinkDeep transition">
+            04. Simulator Turing Machine &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-6xl space-y-24 px-4 py-14 sm:px-6 sm:py-20">
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 1: APA ITU UNRESTRICTED GRAMMAR?                   -->
+    <!-- ========================================================= -->
+    <section id="pengertian" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="inline-block rounded-full bg-butterSoft px-3 py-1 font-mono text-xs font-bold text-amber-900 border border-amber-300/80">
+          BAGIAN 01 &bull; KONSEP DASAR
+        </span>
+        <h2 class="mt-2.5 text-2xl font-extrabold text-charcoal sm:text-3xl">
+          Apa itu Unrestricted Grammar?
+        </h2>
+        <p class="mt-2 max-w-3xl text-sm sm:text-base text-charcoalMuted leading-relaxed">
+          Dalam ilmu komputer teoretis, <strong class="text-charcoal">Unrestricted Grammar</strong> (disebut juga <em>Type-0 Grammar</em>) adalah tata bahasa formal paling umum karena aturan produksinya <strong class="text-pinkDeep">tidak memiliki batasan panjang maupun konteks</strong>—selama ruas kiri memiliki minimal satu variabel non-terminal.
+        </p>
+      </div>
+
+      <!-- Analogy Box + Formal Definition Side by Side -->
+      <div class="mb-8 grid gap-5 md:grid-cols-2">
+        <!-- Everyday Analogy Card -->
+        <div class="rounded-[24px] border border-amber-300/80 bg-gradient-to-br from-butterSoft/90 to-butterLight/70 p-6 shadow-warm">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-amber-700 font-bold shadow-sm">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Analogi Sehari-hari</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-charcoal">Fitur "Find &amp; Replace" Tanpa Batas</h3>
+            </div>
+          </div>
+          <p class="mt-3.5 text-sm leading-relaxed text-charcoalMuted">
+            Bayangkan kamu menyunting dokumen dengan fitur <strong>Cari &amp; Ganti (Find &amp; Replace)</strong> yang sangat bebas: kamu boleh mengganti gabungan beberapa kata sekaligus menjadi kata yang lebih panjang, menukar urutan huruf, bahkan <strong>menghapus kata menjadi kosong (<code class="font-mono font-bold text-pinkDeep">&varepsilon;</code>)</strong>. Itulah cara kerja Unrestricted Grammar!
+          </p>
+        </div>
+
+        <!-- Deletion Rule Highlight Card -->
+        <div class="rounded-[24px] border border-pinkMid bg-gradient-to-br from-pinkSoft/90 to-white p-6 shadow-warm">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-pinkAction text-white font-mono text-sm font-bold shadow-sm">
+              &alpha;&rarr;&varepsilon;
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-pinkDeep">Ciri Pembeda Utama</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-charcoal">Boleh Menyusut &amp; Menghapus Simbol</h3>
+            </div>
+          </div>
+          <p class="mt-3.5 text-sm leading-relaxed text-charcoalMuted">
+            Pada Type 1, 2, dan 3, panjang string tidak boleh menyusut sembarangan. Namun di Type-0, aturan seperti <code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-pinkDeep border border-pinkMid">AE &rarr; &varepsilon;</code> sepenuhnya sah. Dua simbol di ruas kiri bisa lenyap menjadi string kosong (<code class="font-mono font-bold text-charcoal">&varepsilon;</code>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive 4-Tuple Explorer G = (V, Σ, R, S) -->
+      <div class="soft-card rounded-[24px] p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pinkMid/60 pb-4 mb-6">
+          <div>
+            <h3 class="text-lg font-extrabold text-charcoal">Eksplorasi Definisi Formal: <code class="font-mono text-pinkDeep">G = (V, &Sigma;, R, S)</code></h3>
+            <p class="text-xs sm:text-sm text-charcoalMuted">Klik salah satu dari 4 komponen tuple di bawah untuk melihat penjelasan mudah dan contoh konkretnya.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-butterSoft px-3 py-1 text-xs font-bold text-amber-900 border border-amber-300">
+            Interaktif &bull; Klik Kartu
+          </span>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-12 items-stretch">
+          <!-- 4 Buttons -->
+          <div class="lg:col-span-6 grid grid-cols-2 gap-3.5" id="tupleButtons">
+            <button type="button" data-tuple="V" class="tuple-card-btn rounded-[20px] border-2 border-pinkAction bg-pinkSoft/70 p-4 text-left shadow-sm transition">
+              <div class="flex items-center justify-between">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-pinkAction font-mono text-lg font-extrabold text-white">V</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-pinkDeep border border-pinkMid">Variabel</span>
+              </div>
+              <div class="mt-3 text-sm sm:text-base font-extrabold text-charcoal">Non-Terminal</div>
+              <p class="mt-1 text-xs text-charcoalMuted">Simbol pembantu (<code class="font-mono font-semibold text-pinkDeep">S, A, B, C</code>)</p>
+            </button>
+
+            <button type="button" data-tuple="Sigma" class="tuple-card-btn rounded-[20px] border-2 border-amber-200 bg-butterBg p-4 text-left hover:border-amber-400 transition">
+              <div class="flex items-center justify-between">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-butterSoft font-mono text-lg font-extrabold text-amber-900 border border-amber-300">&Sigma;</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-900 border border-amber-200">Terminal</span>
+              </div>
+              <div class="mt-3 text-sm sm:text-base font-extrabold text-charcoal">Alfabet Input</div>
+              <p class="mt-1 text-xs text-charcoalMuted">Huruf hasil akhir (<code class="font-mono font-semibold text-amber-800">a, b, 0, 1</code>)</p>
+            </button>
+
+            <button type="button" data-tuple="R" class="tuple-card-btn rounded-[20px] border-2 border-amber-200 bg-butterBg p-4 text-left hover:border-amber-400 transition">
+              <div class="flex items-center justify-between">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-butterSoft font-mono text-lg font-extrabold text-amber-900 border border-amber-300">R</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-900 border border-amber-200">Rules</span>
+              </div>
+              <div class="mt-3 text-sm sm:text-base font-extrabold text-charcoal">Aturan Produksi</div>
+              <p class="mt-1 text-xs text-charcoalMuted">Pola ganti bebas (<code class="font-mono font-semibold text-pinkDeep">&alpha; &rarr; &beta;</code>)</p>
+            </button>
+
+            <button type="button" data-tuple="S" class="tuple-card-btn rounded-[20px] border-2 border-amber-200 bg-butterBg p-4 text-left hover:border-amber-400 transition">
+              <div class="flex items-center justify-between">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-butterSoft font-mono text-lg font-extrabold text-amber-900 border border-amber-300">S</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-900 border border-amber-200">Start</span>
+              </div>
+              <div class="mt-3 text-sm sm:text-base font-extrabold text-charcoal">Simbol Awal</div>
+              <p class="mt-1 text-xs text-charcoalMuted">Titik mulai derivasi (<code class="font-mono font-semibold text-amber-800">S &isin; V</code>)</p>
+            </button>
+          </div>
+
+          <!-- Detail Inspector Box -->
+          <div class="lg:col-span-6 rounded-[20px] border border-pinkMid/80 bg-gradient-to-br from-white via-butterBg to-pinkSoft/40 p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <span id="tupleTag" class="inline-block rounded-full bg-pinkSoft px-3 py-1 font-mono text-xs font-bold text-pinkDeep">
+                Komponen V (Non-Terminal)
+              </span>
+              <h4 id="tupleTitle" class="mt-3 text-lg sm:text-xl font-extrabold text-charcoal">
+                Himpunan Variabel Sementara
+              </h4>
+              <p id="tupleDesc" class="mt-2 text-sm leading-relaxed text-charcoalMuted">
+                Simbol non-terminal adalah "bahan mentah" atau penanda posisi yang belum selesai diproses. Pada Unrestricted Grammar, ruas kiri aturan produksi (&alpha;) boleh mencampur terminal dan non-terminal, asalkan terdapat minimal satu anggota dari V.
+              </p>
+            </div>
+
+            <div class="mt-5 rounded-2xl border border-amber-300/80 bg-butterSoft/60 p-4">
+              <span class="block text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">Contoh Konkret:</span>
+              <code id="tupleExample" class="block font-mono text-xs sm:text-sm font-bold text-charcoal">
+                V = { S, A, B, C, D, E } &nbsp;&bull;&nbsp; Contoh ruas kiri sah: "Ca" atau "AE"
+              </code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 2: PERBEDAAN DENGAN 3 GRAMMAR LAINNYA              -->
+    <!-- ========================================================= -->
+    <section id="hierarki" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="inline-block rounded-full bg-pinkSoft px-3 py-1 font-mono text-xs font-bold text-pinkDeep border border-pinkMid">
+          BAGIAN 02 &bull; KLASIFIKASI CHOMSKY
+        </span>
+        <h2 class="mt-2.5 text-2xl font-extrabold text-charcoal sm:text-3xl">
+          Perbedaan dengan 3 Grammar Lainnya
+        </h2>
+        <p class="mt-2 max-w-3xl text-sm sm:text-base text-charcoalMuted leading-relaxed">
+          Noam Chomsky membagi tata bahasa formal menjadi 4 tingkatan seperti boneka Matryoshka (<code class="font-mono font-bold text-pinkDeep">Type 3 &sub; Type 2 &sub; Type 1 &sub; Type 0</code>). Semakin ke luar cincinnya, aturannya semakin bebas dan mesin pengenalnya semakin cerdas.
+        </p>
+      </div>
+
+      <div class="grid gap-7 lg:grid-cols-12 items-start">
+        <!-- Concentric Nested Rings (Butter Yellow & Soft Pink) -->
+        <div class="lg:col-span-5 soft-card rounded-[24px] p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-charcoal">Cincin Konsentris Chomsky</h3>
+            <span class="text-xs font-semibold text-pinkDeep">Klik cincin &darr;</span>
+          </div>
+
+          <!-- Ring 0: Type 0 -->
+          <div id="ring-0" data-type="0" role="button" tabindex="0" class="chomsky-ring cursor-pointer rounded-[24px] border-2 border-pinkAction bg-gradient-to-b from-pinkSoft to-pinkMid/70 p-4 shadow-sm transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-extrabold text-pinkDeep">TYPE 0 &bull; UNRESTRICTED</span>
+              <span class="rounded-full bg-pinkAction px-2.5 py-0.5 text-[11px] font-bold text-white">Turing Machine</span>
+            </div>
+            <p class="mt-0.5 text-xs text-pinkDeep/90 font-medium">Paling bebas, boleh menghapus simbol (&alpha; &rarr; &varepsilon;)</p>
+
+            <!-- Ring 1: Type 1 -->
+            <div id="ring-1" data-type="1" role="button" tabindex="0" class="chomsky-ring mt-3 cursor-pointer rounded-[20px] border-2 border-amber-300 bg-butterSoft p-3.5 shadow-sm hover:border-amber-500 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-extrabold text-amber-900">TYPE 1 &bull; CONTEXT-SENSITIVE</span>
+                <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-amber-900 border border-amber-300">LBA</span>
+              </div>
+              <p class="mt-0.5 text-xs text-amber-900/80">Bergantung konteks, panjang tidak menyusut</p>
+
+              <!-- Ring 2: Type 2 -->
+              <div id="ring-2" data-type="2" role="button" tabindex="0" class="chomsky-ring mt-3 cursor-pointer rounded-[16px] border-2 border-pinkMid bg-white p-3 shadow-sm hover:border-pinkAction transition">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-extrabold text-pinkDeep">TYPE 2 &bull; CONTEXT-FREE</span>
+                  <span class="rounded-full bg-pinkSoft px-2.5 py-0.5 text-[11px] font-bold text-pinkDeep">PDA</span>
+                </div>
+                <p class="mt-0.5 text-xs text-charcoalMuted">Ruas kiri 1 variabel tunggal (A &rarr; &beta;)</p>
+
+                <!-- Ring 3: Type 3 -->
+                <div id="ring-3" data-type="3" role="button" tabindex="0" class="chomsky-ring mt-3 cursor-pointer rounded-[12px] border-2 border-amber-300 bg-butterBg p-2.5 hover:border-amber-500 transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-extrabold text-charcoal">TYPE 3 &bull; REGULAR</span>
+                    <span class="rounded-full bg-butterSoft px-2 py-0.5 text-[11px] font-bold text-amber-900">DFA / NFA</span>
+                  </div>
+                  <p class="mt-0.5 text-[11px] text-charcoalMuted">Paling ketat (A &rarr; aB atau A &rarr; a)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector + Comparison Table -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Selected Type Detail Card -->
+          <div id="chomskyDetailBox" class="soft-card rounded-[24px] border-l-8 border-l-pinkAction p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="chomskyBadge" class="rounded-full bg-pinkSoft px-3.5 py-1 font-mono text-xs font-extrabold text-pinkDeep">
+                Type 0 — Unrestricted Grammar
+              </span>
+              <span id="chomskyAutomata" class="rounded-full bg-butterSoft px-3.5 py-1 font-mono text-xs font-bold text-amber-900 border border-amber-300">
+                Mesin: Turing Machine (TM)
+              </span>
+            </div>
+            <h3 id="chomskyRuleHeading" class="mt-3 text-lg font-extrabold text-charcoal">
+              Aturan Produksi: &alpha; &rarr; &beta; (Bebas Tanpa Batasan)
+            </h3>
+            <p id="chomskyRuleDesc" class="mt-1.5 text-sm leading-relaxed text-charcoalMuted">
+              Ruas kiri (&alpha;) dapat berisi kombinasi simbol terminal dan non-terminal apa pun selama ada minimal 1 variabel. Ruas kanan (&beta;) bebas, boleh kosong (&varepsilon;), atau lebih pendek dari ruas kiri.
+            </p>
+            <div class="mt-3.5 flex flex-wrap items-center gap-2 rounded-xl bg-butterBg border border-amber-200 px-3.5 py-2.5 text-xs">
+              <span class="font-bold text-charcoal">Contoh Bahasa &amp; Aturan:</span>
+              <code id="chomskyRuleEx" class="font-mono font-bold text-pinkDeep">L = { a^(2^n) } &nbsp;|&nbsp; CB &rarr; E, &nbsp; AE &rarr; &varepsilon;</code>
+            </div>
+          </div>
+
+          <!-- Clean Comparison Table -->
+          <div class="soft-card overflow-hidden rounded-[24px]">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="border-b border-pinkMid/70 bg-gradient-to-r from-butterSoft/80 to-pinkSoft/80 text-charcoal">
+                  <tr>
+                    <th class="px-4 py-3.5 font-extrabold">Tipe</th>
+                    <th class="px-4 py-3.5 font-extrabold">Nama Grammar</th>
+                    <th class="px-4 py-3.5 font-extrabold">Batasan Aturan (&alpha; &rarr; &beta;)</th>
+                    <th class="px-4 py-3.5 font-extrabold">Contoh Bahasa</th>
+                    <th class="px-4 py-3.5 font-extrabold">Mesin Pengenal</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-pinkMid/40">
+                  <tr data-row="0" class="chomsky-table-row cursor-pointer bg-pinkSoft/50 hover:bg-pinkSoft/80 transition">
+                    <td class="px-4 py-3.5 font-mono font-extrabold text-pinkDeep">Type 0</td>
+                    <td class="px-4 py-3.5 font-bold text-charcoal">Unrestricted</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoal">Bebas (<code class="text-pinkDeep font-bold">&beta;</code> boleh <code class="text-pinkDeep font-bold">&varepsilon;</code>)</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoalMuted">L = { a<sup>2<sup>n</sup></sup> }</td>
+                    <td class="px-4 py-3.5 font-bold text-pinkDeep">Turing Machine</td>
+                  </tr>
+                  <tr data-row="1" class="chomsky-table-row cursor-pointer hover:bg-butterSoft/50 transition">
+                    <td class="px-4 py-3.5 font-mono font-extrabold text-amber-800">Type 1</td>
+                    <td class="px-4 py-3.5 font-bold text-charcoal">Context-Sensitive</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoal"><code class="font-bold">|&alpha;| &le; |&beta;|</code> (<code class="text-amber-900">xAy &rarr; x&gamma;y</code>)</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoalMuted">L = { a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> }</td>
+                    <td class="px-4 py-3.5 font-semibold text-charcoal">Linear Bounded (LBA)</td>
+                  </tr>
+                  <tr data-row="2" class="chomsky-table-row cursor-pointer hover:bg-pinkSoft/40 transition">
+                    <td class="px-4 py-3.5 font-mono font-extrabold text-pinkAction">Type 2</td>
+                    <td class="px-4 py-3.5 font-bold text-charcoal">Context-Free</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoal"><code class="font-bold">A &rarr; &beta;</code> (1 Non-terminal)</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoalMuted">L = { a<sup>n</sup>b<sup>n</sup> }</td>
+                    <td class="px-4 py-3.5 font-semibold text-charcoal">Pushdown (PDA)</td>
+                  </tr>
+                  <tr data-row="3" class="chomsky-table-row cursor-pointer hover:bg-butterSoft/50 transition">
+                    <td class="px-4 py-3.5 font-mono font-extrabold text-charcoalMuted">Type 3</td>
+                    <td class="px-4 py-3.5 font-bold text-charcoal">Regular</td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoal"><code class="font-bold">A &rarr; aB</code> atau <code class="font-bold">A &rarr; a</code></td>
+                    <td class="px-4 py-3.5 font-mono text-xs text-charcoalMuted">L = { a*b* }</td>
+                    <td class="px-4 py-3.5 font-semibold text-charcoal">Finite Automata (FA)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 3: SIMULATOR DERIVASI ATURAN PRODUKSI              -->
+    <!-- ========================================================= -->
+    <section id="produksi" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="inline-block rounded-full bg-butterSoft px-3 py-1 font-mono text-xs font-bold text-amber-900 border border-amber-300/80">
+          BAGIAN 03 &bull; STRING REWRITING
+        </span>
+        <h2 class="mt-2.5 text-2xl font-extrabold text-charcoal sm:text-3xl">
+          Bagaimana Aturan Produksinya Bekerja?
+        </h2>
+        <p class="mt-2 max-w-3xl text-sm sm:text-base text-charcoalMuted leading-relaxed">
+          Aturan produksi bekerja dengan prinsip <strong class="text-charcoal">pencarian dan penggantian substring</strong>: cari pola <span class="rounded bg-pinkSoft px-1.5 py-0.5 font-mono text-xs font-bold text-pinkDeep">&alpha;</span> pada string aktif, lalu ganti dengan <span class="rounded bg-butterSoft px-1.5 py-0.5 font-mono text-xs font-bold text-amber-900">&beta;</span>. Mari simulasikan pembentukan bahasa <code class="font-mono font-bold text-pinkDeep">L = { a^(2^n) | n &ge; 0 }</code> (jumlah huruf <code class="font-mono">a</code> kelipatan pangkat dua: 1, 2, atau 4).
+        </p>
+      </div>
+
+      <!-- Interactive Derivation Simulator Card -->
+      <div class="soft-card rounded-[24px] p-5 sm:p-8">
+        <!-- Header & Target N Selector -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-pinkMid/60 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-pinkSoft px-3 py-1 font-mono text-xs font-bold text-pinkDeep">
+              SIMULATOR DERIVASI LANGKAH DEMI LANGKAH
+            </span>
+            <h3 class="mt-2 text-lg sm:text-xl font-extrabold text-charcoal">
+              Membentuk String L = { a<sup>2<sup>n</sup></sup> | n &ge; 0 }
+            </h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-charcoalMuted mr-1">Pilih Target:</span>
+            <button type="button" data-n="0" class="deriv-target-btn rounded-full px-4 py-2 font-mono text-xs font-bold border border-amber-300 bg-butterBg text-charcoal hover:bg-butterSoft transition">
+              n=0 ("a")
+            </button>
+            <button type="button" data-n="1" class="deriv-target-btn rounded-full px-4 py-2 font-mono text-xs font-bold border border-amber-300 bg-butterBg text-charcoal hover:bg-butterSoft transition">
+              n=1 ("aa")
+            </button>
+            <button type="button" data-n="2" class="deriv-target-btn rounded-full px-4 py-2 font-mono text-xs font-bold bg-pinkAction text-white shadow-sm transition">
+              n=2 ("aaaa")
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-12">
+          <!-- Left: Production Rules List -->
+          <div class="lg:col-span-5 rounded-[20px] border border-amber-200 bg-butterBg/90 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-charcoal">Daftar Aturan Produksi (R)</h4>
+              <span class="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-900 border border-amber-200">9 Aturan</span>
+            </div>
+            <ul id="derivRulesList" class="space-y-1.5 font-mono text-xs sm:text-sm">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+
+          <!-- Right: Live String Stage & Controls -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-5">
+            <div class="rounded-[20px] border border-pinkMid bg-gradient-to-br from-white to-pinkSoft/30 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-3">
+                <span class="font-bold text-charcoalMuted">
+                  Langkah <strong id="derivStepNum" class="text-charcoal">0</strong> dari <span id="derivStepTotal">14</span>
+                </span>
+                <div class="flex items-center gap-2 text-[11px] font-semibold">
+                  <span class="inline-flex items-center gap-1 rounded-full bg-pinkSoft px-2.5 py-0.5 text-pinkDeep border border-pinkMid">
+                    <span class="h-2 w-2 rounded-full bg-pinkAction"></span> Pola &alpha; (Akan diganti)
+                  </span>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-butterSoft px-2.5 py-0.5 text-amber-900 border border-amber-300">
+                    <span class="h-2 w-2 rounded-full bg-amber-500"></span> Hasil &beta;
+                  </span>
+                </div>
+              </div>
+
+              <!-- Current String Visual Box -->
+              <div id="derivCurrentString" class="min-h-[76px] flex items-center justify-center rounded-2xl border-2 border-amber-200 bg-butterBg px-4 py-4 font-mono text-2xl sm:text-3xl font-extrabold tracking-widest text-charcoal overflow-x-auto shadow-inner">
+                S
+              </div>
+
+              <!-- Human-friendly Explanation Box -->
+              <div class="mt-4 rounded-2xl border border-amber-200/90 bg-butterSoft/55 p-4">
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-900 mb-1">Penjelasan Langkah:</span>
+                <p id="derivExplainText" class="text-xs sm:text-sm leading-relaxed text-charcoal">
+                  Mulai dari simbol awal <code class="font-mono font-bold text-pinkDeep">S</code>. Tekan <strong>Langkah Berikutnya</strong> untuk melihat aturan produksi mengganti pola.
+                </p>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="derivNextBtn" class="flex-1 sm:flex-none rounded-full bg-pinkAction px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-warm hover:bg-pinkDeep disabled:opacity-40 disabled:cursor-not-allowed transition">
+                Langkah Berikutnya &rarr;
+              </button>
+              <button type="button" id="derivAutoBtn" class="flex-1 sm:flex-none rounded-full border-2 border-amber-300 bg-butterSoft px-5 py-2.5 text-xs sm:text-sm font-bold text-charcoal hover:bg-butterAccent transition">
+                Jalankan Otomatis
+              </button>
+              <button type="button" id="derivResetBtn" class="rounded-full border border-pinkMid bg-white px-5 py-3 text-xs sm:text-sm font-bold text-pinkDeep hover:bg-pinkSoft transition">
+                Reset
+              </button>
+            </div>
+
+            <!-- Derivation Trail -->
+            <div>
+              <span class="block text-xs font-bold text-charcoalMuted mb-2">Jejak Perubahan String:</span>
+              <div id="derivTrail" class="flex flex-wrap items-center gap-1.5 rounded-2xl border border-pinkMid/60 bg-white/80 p-3 font-mono text-xs max-h-28 overflow-y-auto">
+                <span class="rounded-lg bg-pinkSoft px-2.5 py-1 font-bold text-pinkDeep">S</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BAGIAN 4: MESIN PENGENAL — TURING MACHINE                 -->
+    <!-- ========================================================= -->
+    <section id="turing" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="inline-block rounded-full bg-pinkSoft px-3 py-1 font-mono text-xs font-bold text-pinkDeep border border-pinkMid">
+          BAGIAN 04 &bull; LOGICAL MACHINE (AUTOMATA)
+        </span>
+        <h2 class="mt-2.5 text-2xl font-extrabold text-charcoal sm:text-3xl">
+          Mesin Pengenal: Turing Machine
+        </h2>
+        <p class="mt-2 max-w-3xl text-sm sm:text-base text-charcoalMuted leading-relaxed">
+          Ya! Mesin logika yang mampu mengenali bahasa dari Unrestricted Grammar adalah <strong class="text-pinkDeep">Turing Machine (TM)</strong> yang digagas Alan Turing pada tahun 1936. Berbeda dengan Finite Automata yang tidak punya memori, Turing Machine memiliki pita memori tak terbatas yang bisa dibaca dan ditulis ke dua arah.
+        </p>
+      </div>
+
+      <!-- 3 Main Components Friendly Cards -->
+      <div class="mb-8 grid gap-5 sm:grid-cols-3">
+        <div class="soft-card rounded-[24px] p-5">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-butterSoft border border-amber-300 font-mono text-base font-extrabold text-amber-900">
+            01
+          </div>
+          <h3 class="mt-3.5 text-base font-extrabold text-charcoal">Infinite Tape (Pita Tak Terbatas)</h3>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-charcoalMuted">
+            Deretan kotak memori tanpa ujung. Sel yang kosong berisi simbol <em>Blank</em> (<code class="font-mono font-bold text-pinkDeep">&sqcup;</code>). Berfungsi sebagai tempat input sekaligus kertas coretan mesin.
+          </p>
+        </div>
+
+        <div class="soft-card rounded-[24px] p-5">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-pinkSoft border border-pinkMid font-mono text-base font-extrabold text-pinkDeep">
+            02
+          </div>
+          <h3 class="mt-3.5 text-base font-extrabold text-charcoal">Read/Write Head (Kepala Baca-Tulis)</h3>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-charcoalMuted">
+            Penunjuk yang membaca simbol pada kotak aktif, menimpanya dengan simbol baru, lalu melangkah satu kotak ke <strong>Kiri (L)</strong> atau <strong>Kanan (R)</strong>.
+          </p>
+        </div>
+
+        <div class="soft-card rounded-[24px] p-5">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-butterSoft border border-amber-300 font-mono text-base font-extrabold text-amber-900">
+            03
+          </div>
+          <h3 class="mt-3.5 text-base font-extrabold text-charcoal">State Register &amp; Transisi &delta;</h3>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-charcoalMuted">
+            Mengingat kondisi (<em>state</em>) mesin saat ini (<code class="font-mono font-semibold text-charcoal">q0, q1, ...</code>) dan menentukan langkah berikutnya hingga berhenti di <strong class="text-emerald-700">ACCEPTED</strong> atau <strong class="text-pinkDeep">REJECTED</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Turing Machine Tape Simulator for L = { a^n b^n c^n | n >= 1 } -->
+      <div class="soft-card rounded-[24px] p-5 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-pinkMid/60 pb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-butterSoft px-3 py-1 font-mono text-xs font-bold text-amber-900 border border-amber-300">
+              SIMULATOR PITA TURING MACHINE
+            </span>
+            <h3 class="mt-2 text-lg sm:text-xl font-extrabold text-charcoal">
+              Uji Bahasa Klasik L = { a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> | n &ge; 1 }
+            </h3>
+            <p class="mt-0.5 text-xs sm:text-sm text-charcoalMuted">
+              Mesin mencocokkan jumlah <code class="font-mono font-bold text-charcoal">a</code>, <code class="font-mono font-bold text-charcoal">b</code>, dan <code class="font-mono font-bold text-charcoal">c</code> dengan menandainya menjadi <code class="font-mono font-bold text-pinkDeep">X</code>, <code class="font-mono font-bold text-amber-800">Y</code>, dan <code class="font-mono font-bold text-emerald-700">Z</code>.
+            </p>
+          </div>
+
+          <!-- Preset Input Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-charcoalMuted mr-1">Pilih Input:</span>
+            <button type="button" data-tm="aabbcc" class="tm-input-btn rounded-full bg-pinkAction px-4 py-2 font-mono text-xs font-bold text-white shadow-sm transition">
+              "aabbcc" (Valid)
+            </button>
+            <button type="button" data-tm="abc" class="tm-input-btn rounded-full border border-amber-300 bg-butterBg px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-butterSoft transition">
+              "abc" (Valid)
+            </button>
+            <button type="button" data-tm="aabbc" class="tm-input-btn rounded-full border border-amber-300 bg-butterBg px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-butterSoft transition">
+              "aabbc" (Invalid)
+            </button>
+          </div>
+        </div>
+
+        <!-- Telemetry Status Cards -->
+        <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl border border-pinkMid/70 bg-pinkSoft/45 p-3.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-pinkDeep">State Saat Ini</span>
+            <span id="tmStateVal" class="mt-1 block font-mono text-xl font-extrabold text-charcoal">q0</span>
+          </div>
+          <div class="rounded-2xl border border-amber-300/80 bg-butterSoft/60 p-3.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-900">Simbol Dibaca</span>
+            <span id="tmReadVal" class="mt-1 block font-mono text-xl font-extrabold text-charcoal">a</span>
+          </div>
+          <div class="rounded-2xl border border-pinkMid/70 bg-white p-3.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-charcoalMuted">Jumlah Langkah</span>
+            <span id="tmStepVal" class="mt-1 block font-mono text-xl font-extrabold text-charcoal">0</span>
+          </div>
+          <div id="tmVerdictCard" class="rounded-2xl border border-amber-200 bg-butterBg p-3.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-charcoalMuted">Status Akhir</span>
+            <span id="tmVerdictVal" class="mt-1 block font-mono text-sm sm:text-base font-extrabold text-charcoal">Siap Uji</span>
+          </div>
+        </div>
+
+        <!-- Visual Tape Box -->
+        <div class="mt-6 rounded-[22px] border-2 border-amber-200 bg-butterBg p-5 sm:p-6">
+          <div class="flex items-center justify-between text-xs font-bold text-charcoalMuted mb-2">
+            <span>&larr; Pita Kiri</span>
+            <span class="rounded-full bg-pinkSoft px-3 py-0.5 text-pinkDeep border border-pinkMid">Posisi Read/Write Head</span>
+            <span>Pita Kanan &rarr;</span>
+          </div>
+
+          <div id="tmTapeCells" class="flex items-center justify-center gap-2 overflow-x-auto py-4 px-2">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Action Log in Friendly Bahasa Indonesia -->
+          <div class="mt-3 rounded-2xl border border-pinkMid/70 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-pinkDeep">Fungsi Transisi:</span>
+              <code id="tmRuleFormula" class="font-mono text-xs sm:text-sm font-bold text-charcoal">
+                &delta;(q0, a) = (q1, X, R)
+              </code>
+            </div>
+            <p id="tmLogMessage" class="text-xs sm:text-sm font-medium text-charcoalMuted sm:text-right">
+              Mesin siap di state q0. Tekan "Eksekusi 1 Langkah" atau "Jalankan Otomatis".
+            </p>
+          </div>
+        </div>
+
+        <!-- Simulator Controls -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button type="button" id="tmStepBtn" class="flex-1 sm:flex-none rounded-full bg-pinkAction px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-warm hover:bg-pinkDeep disabled:opacity-40 disabled:cursor-not-allowed transition">
+            Eksekusi 1 Langkah &rarr;
+          </button>
+          <button type="button" id="tmAutoBtn" class="flex-1 sm:flex-none rounded-full border-2 border-amber-300 bg-butterSoft px-5 py-2.5 text-xs sm:text-sm font-bold text-charcoal hover:bg-butterAccent transition">
+            Jalankan Otomatis
+          </button>
+          <button type="button" id="tmResetBtn" class="rounded-full border border-pinkMid bg-white px-5 py-3 text-xs sm:text-sm font-bold text-pinkDeep hover:bg-pinkSoft transition">
+            Reset Pita
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Warm Minimal Footer -->
+  <footer class="border-t border-pinkMid/70 bg-gradient-to-r from-butterSoft/60 via-butterBg to-pinkSoft/60 py-10">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-charcoalMuted">
+      <div class="font-bold text-charcoal">
+        Unrestricted Grammar (Type-0) &bull; <span class="font-medium text-charcoalMuted">Media Belajar Interaktif Teori Bahasa &amp; Automata</span>
+      </div>
+      <div class="font-mono text-xs font-semibold text-pinkDeep">
+        G = (V, &Sigma;, R, S) &bull; Chomsky Hierarchy &bull; Turing Machine
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 0. MOBILE MENU TOGGLE
+    // =========================================================
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // =========================================================
+    // 1. BAGIAN 1: INTERACTIVE 4-TUPLE EXPLORER
+    // =========================================================
+    const tupleInfoMap = {
+      V: {
+        tag: 'Komponen V (Non-Terminal)',
+        title: 'Himpunan Variabel Sementara',
+        desc: 'Simbol non-terminal adalah "bahan mentah" atau penanda posisi yang belum selesai diproses. Pada Unrestricted Grammar, ruas kiri aturan produksi (α) boleh mencampur terminal dan non-terminal, asalkan terdapat minimal satu anggota dari V.',
+        example: 'V = { S, A, B, C, D, E }  •  Contoh ruas kiri sah: "Ca" atau "AE"',
+      },
+      Sigma: {
+        tag: 'Komponen Σ (Terminal)',
+        title: 'Himpunan Simbol Akhir (Alfabet)',
+        desc: 'Simbol dasar yang menjadi hasil akhir string (tidak bisa diturunkan lagi). Himpunan Σ dan V tidak boleh memiliki anggota yang sama (V ∩ Σ = ∅) agar tidak tertukar.',
+        example: 'Σ = { a, b, c }  •  String hasil akhir hanya boleh berisi simbol dari Σ',
+      },
+      R: {
+        tag: 'Komponen R (Production Rules)',
+        title: 'Aturan Penggantian Substring (α → β)',
+        desc: 'Jantung dari Unrestricted Grammar. Tidak ada batasan panjang maupun konteks. Ruas kanan (β) boleh berupa string kosong (ε), yang berarti simbol di ruas kiri dapat dihapus sepenuhnya.',
+        example: 'R berisi aturan bebas seperti: Ca → aaC, CB → E, dan AE → ε',
+      },
+      S: {
+        tag: 'Komponen S (Start Symbol)',
+        title: 'Simbol Awal Titik Berangkat',
+        desc: 'Satu variabel khusus anggota dari V tempat seluruh proses penurunan (derivasi) dimulai hingga terbentuk kalimat atau string yang valid.',
+        example: 'S ∈ V  •  Derivasi dimulai: S ⇒ ACaB ⇒ ... ⇒ aaaa',
+      },
+    };
+
+    document.querySelectorAll('.tuple-card-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        // Reset visual state of all 4 buttons
+        document.querySelectorAll('.tuple-card-btn').forEach((card) => {
+          card.className = 'tuple-card-btn rounded-[20px] border-2 border-amber-200 bg-butterBg p-4 text-left hover:border-amber-400 transition';
+          const badge = card.querySelector('span:first-child');
+          badge.className = 'flex h-10 w-10 items-center justify-center rounded-xl bg-butterSoft font-mono text-lg font-extrabold text-amber-900 border border-amber-300';
+        });
+
+        // Highlight active card in Soft Pink
+        btn.className = 'tuple-card-btn rounded-[20px] border-2 border-pinkAction bg-pinkSoft/70 p-4 text-left shadow-sm transition';
+        const activeBadge = btn.querySelector('span:first-child');
+        activeBadge.className = 'flex h-10 w-10 items-center justify-center rounded-xl bg-pinkAction font-mono text-lg font-extrabold text-white';
+
+        const data = tupleInfoMap[btn.dataset.tuple];
+        document.getElementById('tupleTag').textContent = data.tag;
+        document.getElementById('tupleTitle').textContent = data.title;
+        document.getElementById('tupleDesc').textContent = data.desc;
+        document.getElementById('tupleExample').textContent = data.example;
+      });
+    });
+
+    // =========================================================
+    // 2. BAGIAN 2: CONCENTRIC CHOMSKY RINGS & TABLE
+    // =========================================================
+    const chomskyMap = {
+      0: {
+        badge: 'Type 0 — Unrestricted Grammar',
+        automata: 'Mesin: Turing Machine (TM)',
+        heading: 'Aturan Produksi: α → β (Bebas Tanpa Batasan)',
+        desc: 'Ruas kiri (α) dapat berisi kombinasi simbol terminal dan non-terminal apa pun selama ada minimal 1 variabel. Ruas kanan (β) bebas, boleh kosong (ε), atau lebih pendek dari ruas kiri.',
+        example: 'L = { a^(2^n) }  |  CB → E,  AE → ε',
+        border: 'border-l-pinkAction',
+      },
+      1: {
+        badge: 'Type 1 — Context-Sensitive Grammar (CSG)',
+        automata: 'Mesin: Linear Bounded Automata (LBA)',
+        heading: 'Aturan Produksi: |α| ≤ |β| atau xAy → xγy',
+        desc: 'Variabel A hanya boleh diganti dengan γ jika diapit konteks kiri x dan kanan y. Panjang string tidak pernah menyusut pada setiap langkah derivasi.',
+        example: 'L = { a^n b^n c^n }  |  aBC → aBbc (Panjang 3 ≤ 4)',
+        border: 'border-l-amber-400',
+      },
+      2: {
+        badge: 'Type 2 — Context-Free Grammar (CFG)',
+        automata: 'Mesin: Pushdown Automata (PDA)',
+        heading: 'Aturan Produksi: A → β (Ruas Kiri Tunggal)',
+        desc: 'Ruas kiri wajib tepat 1 variabel tunggal (A) tanpa peduli simbol di sekitarnya. Sangat populer untuk mendefinisikan sintaks bahasa pemrograman.',
+        example: 'L = { a^n b^n }  |  S → aSb | ab',
+        border: 'border-l-pinkMid',
+      },
+      3: {
+        badge: 'Type 3 — Regular Grammar',
+        automata: 'Mesin: Finite Automata (DFA / NFA)',
+        heading: 'Aturan Produksi: A → aB atau A → a',
+        desc: 'Tingkatan paling ketat. Ruas kiri 1 variabel, dan ruas kanan maksimal 1 simbol terminal diikuti paling banyak 1 variabel. Setara dengan Regular Expression.',
+        example: 'L = { a*b* }  |  S → aS | bB | ε',
+        border: 'border-l-amber-300',
+      },
+    };
+
+    function activateChomskyType(typeId) {
+      const info = chomskyMap[typeId];
+      const box = document.getElementById('chomskyDetailBox');
+      box.classList.remove('border-l-pinkAction', 'border-l-amber-400', 'border-l-pinkMid', 'border-l-amber-300');
+      box.classList.add(info.border);
+
+      document.getElementById('chomskyBadge').textContent = info.badge;
+      document.getElementById('chomskyAutomata').textContent = info.automata;
+      document.getElementById('chomskyRuleHeading').textContent = info.heading;
+      document.getElementById('chomskyRuleDesc').textContent = info.desc;
+      document.getElementById('chomskyRuleEx').textContent = info.example;
+
+      document.querySelectorAll('.chomsky-table-row').forEach((row) => {
+        if (row.dataset.row === String(typeId)) {
+          row.classList.add('bg-pinkSoft/50');
+        } else {
+          row.classList.remove('bg-pinkSoft/50');
+        }
+      });
+    }
+
+    document.querySelectorAll('.chomsky-ring').forEach((ring) => {
+      ring.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activateChomskyType(ring.dataset.type);
+      });
+    });
+
+    document.querySelectorAll('.chomsky-table-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        activateChomskyType(row.dataset.row);
+      });
+    });
+
+    // =========================================================
+    // 3. BAGIAN 3: SIMULATOR DERIVASI L = { a^(2^n) | n >= 0 }
+    // =========================================================
+    const prodRules = [
+      { id: 0, lhs: 'S', rhs: 'a', human: 'Kasus dasar n = 0 (2⁰ = 1 huruf "a").' },
+      { id: 1, lhs: 'S', rhs: 'ACaB', human: 'Membuat penanda batas kiri A, pengali C, satu huruf "a", dan batas kanan B.' },
+      { id: 2, lhs: 'Ca', rhs: 'aaC', human: 'Penanda C melompati huruf "a" ke kanan sambil menggandakannya menjadi "aa".' },
+      { id: 3, lhs: 'CB', rhs: 'DB', human: 'C tiba di batas kanan B, lalu berubah menjadi penanda balik D untuk siklus berikutnya.' },
+      { id: 4, lhs: 'CB', rhs: 'E', human: 'C tiba di B dan mengakhiri penggandaan dengan berubah menjadi pembersih E.' },
+      { id: 5, lhs: 'aD', rhs: 'Da', human: 'Penanda D berjalan mundur ke kiri melewati huruf "a".' },
+      { id: 6, lhs: 'AD', rhs: 'AC', human: 'D bertemu batas kiri A, berubah lagi menjadi C untuk menggandakan semua "a" sekali lagi.' },
+      { id: 7, lhs: 'aE', rhs: 'Ea', human: 'Pembersih E berjalan ke kiri melewati huruf "a" menuju batas kiri A.' },
+      { id: 8, lhs: 'AE', rhs: 'ε', human: 'Aturan penghapus (shrinking): penanda A dan E menghapus diri menjadi kosong (ε)!' },
+    ];
+
+    const derivTraces = {
+      0: [
+        { str: 'S', ruleId: 0, idx: 0, len: 1, next: 'a' },
+      ],
+      1: [
+        { str: 'S', ruleId: 1, idx: 0, len: 1, next: 'ACaB' },
+        { str: 'ACaB', ruleId: 2, idx: 1, len: 2, next: 'AaaCB' },
+        { str: 'AaaCB', ruleId: 4, idx: 3, len: 2, next: 'AaaE' },
+        { str: 'AaaE', ruleId: 7, idx: 2, len: 2, next: 'AaEa' },
+        { str: 'AaEa', ruleId: 7, idx: 1, len: 2, next: 'AEaa' },
+        { str: 'AEaa', ruleId: 8, idx: 0, len: 2, next: 'aa' },
+      ],
+      2: [
+        { str: 'S', ruleId: 1, idx: 0, len: 1, next: 'ACaB' },
+        { str: 'ACaB', ruleId: 2, idx: 1, len: 2, next: 'AaaCB' },
+        { str: 'AaaCB', ruleId: 3, idx: 3, len: 2, next: 'AaaDB' },
+        { str: 'AaaDB', ruleId: 5, idx: 2, len: 2, next: 'AaDaB' },
+        { str: 'AaDaB', ruleId: 5, idx: 1, len: 2, next: 'ADaaB' },
+        { str: 'ADaaB', ruleId: 6, idx: 0, len: 2, next: 'ACaaB' },
+        { str: 'ACaaB', ruleId: 2, idx: 1, len: 2, next: 'AaaCaB' },
+        { str: 'AaaCaB', ruleId: 2, idx: 3, len: 2, next: 'AaaaaCB' },
+        { str: 'AaaaaCB', ruleId: 4, idx: 5, len: 2, next: 'AaaaaE' },
+        { str: 'AaaaaE', ruleId: 7, idx: 4, len: 2, next: 'AaaaEa' },
+        { str: 'AaaaEa', ruleId: 7, idx: 3, len: 2, next: 'AaaEaa' },
+        { str: 'AaaEaa', ruleId: 7, idx: 2, len: 2, next: 'AaEaaa' },
+        { str: 'AaEaaa', ruleId: 7, idx: 1, len: 2, next: 'AEaaaa' },
+        { str: 'AEaaaa', ruleId: 8, idx: 0, len: 2, next: 'aaaa' },
+      ],
+    };
+
+    let selectedN = 2;
+    let currentDerivStep = 0;
+    let derivAutoInterval = null;
+
+    function renderDerivRules(activeRuleId = null) {
+      const listEl = document.getElementById('derivRulesList');
+      listEl.innerHTML = '';
+      prodRules.forEach((rule) => {
+        const isActive = rule.id === activeRuleId;
+        const li = document.createElement('li');
+        li.className = `flex items-center justify-between rounded-xl px-3 py-2 transition ${
+          isActive
+            ? 'bg-pinkSoft border-2 border-pinkAction text-pinkDeep font-extrabold shadow-sm'
+            : 'bg-white/80 border border-amber-200/70 text-charcoal'
+        }`;
+        li.innerHTML = `
+          <span>
+            <span class="text-charcoalMuted mr-1.5">[R${rule.id}]</span>
+            <span class="text-pinkDeep font-bold">${rule.lhs}</span> &rarr;
+            <span class="rounded bg-butterSoft px-1.5 py-0.5 text-amber-900 font-bold">${rule.rhs}</span>
+          </span>
+          ${isActive ? '<span class="rounded-full bg-pinkAction px-2 py-0.5 text-[10px] font-bold text-white">Dipakai</span>' : ''}
+        `;
+        listEl.appendChild(li);
+      });
+    }
+
+    function renderDerivUI() {
+      const trace = derivTraces[selectedN];
+      const total = trace.length;
+      document.getElementById('derivStepNum').textContent = currentDerivStep;
+      document.getElementById('derivStepTotal').textContent = total;
+
+      const strBox = document.getElementById('derivCurrentString');
+      const explainBox = document.getElementById('derivExplainText');
+      const nextBtn = document.getElementById('derivNextBtn');
+
+      if (currentDerivStep < total) {
+        const item = trace[currentDerivStep];
+        const rule = prodRules.find((r) => r.id === item.ruleId);
+        const prefix = item.str.slice(0, item.idx);
+        const alpha = item.str.slice(item.idx, item.idx + item.len);
+        const suffix = item.str.slice(item.idx + item.len);
+
+        strBox.innerHTML = `
+          <span>${prefix}</span><span class="mx-0.5 rounded-xl border-2 border-pinkAction bg-pinkSoft px-2 py-0.5 text-pinkDeep shadow-sm">${alpha}</span><span>${suffix}</span>
+        `;
+        renderDerivRules(rule.id);
+        explainBox.innerHTML = `
+          Menerapkan <strong class="text-pinkDeep">[R${rule.id}] ${rule.lhs} &rarr; ${rule.rhs}</strong>:
+          Substring <span class="rounded bg-pinkSoft px-1.5 py-0.5 font-mono font-bold text-pinkDeep">"${alpha}"</span> akan diganti menjadi <span class="rounded bg-butterSoft px-1.5 py-0.5 font-mono font-bold text-amber-900">"${rule.rhs}"</span>. ${rule.human}
+        `;
+        nextBtn.disabled = false;
+      } else {
+        const finalWord = trace[total - 1].next;
+        strBox.innerHTML = `<span class="rounded-2xl border-2 border-emerald-400 bg-emerald-50 px-4 py-1 text-emerald-700">${finalWord}</span>`;
+        renderDerivRules(null);
+        explainBox.innerHTML = `
+          <strong class="text-emerald-700">Selesai!</strong> Semua variabel penanda telah dihapus, menyisakan string akhir <code class="font-mono font-bold text-emerald-700">"${finalWord}"</code> dengan panjang 2<sup>${selectedN}</sup> = ${finalWord.length}.
+        `;
+        nextBtn.disabled = true;
+        stopDerivAutoPlay();
+      }
+
+      // Update trail
+      const trailBox = document.getElementById('derivTrail');
+      trailBox.innerHTML = '';
+      for (let i = 0; i <= currentDerivStep; i++) {
+        const word = i < total ? trace[i].str : trace[total - 1].next;
+        const badge = document.createElement('span');
+        const isCurrent = i === currentDerivStep;
+        badge.className = isCurrent
+          ? 'rounded-lg border border-pinkAction bg-pinkSoft px-2.5 py-1 font-bold text-pinkDeep'
+          : 'rounded-lg border border-amber-200 bg-butterBg px-2.5 py-1 text-charcoalMuted';
+        badge.textContent = word;
+        trailBox.appendChild(badge);
+
+        if (i < currentDerivStep) {
+          const arrow = document.createElement('span');
+          arrow.className = 'text-charcoalMuted font-bold';
+          arrow.innerHTML = '&rArr;';
+          trailBox.appendChild(arrow);
+        }
+      }
+    }
+
+    function advanceDerivStep() {
+      const trace = derivTraces[selectedN];
+      if (currentDerivStep < trace.length) {
+        currentDerivStep++;
+        renderDerivUI();
+      }
+    }
+
+    function stopDerivAutoPlay() {
+      if (derivAutoInterval) {
+        clearInterval(derivAutoInterval);
+        derivAutoInterval = null;
+        document.getElementById('derivAutoBtn').textContent = 'Jalankan Otomatis';
+      }
+    }
+
+    function resetDerivSimulator(nVal = selectedN) {
+      stopDerivAutoPlay();
+      selectedN = nVal;
+      currentDerivStep = 0;
+
+      document.querySelectorAll('.deriv-target-btn').forEach((btn) => {
+        if (Number(btn.dataset.n) === selectedN) {
+          btn.className = 'deriv-target-btn rounded-full px-4 py-2 font-mono text-xs font-bold bg-pinkAction text-white shadow-sm transition';
+        } else {
+          btn.className = 'deriv-target-btn rounded-full px-4 py-2 font-mono text-xs font-bold border border-amber-300 bg-butterBg text-charcoal hover:bg-butterSoft transition';
+        }
+      });
+
+      renderDerivUI();
+    }
+
+    document.getElementById('derivNextBtn').addEventListener('click', advanceDerivStep);
+    document.getElementById('derivResetBtn').addEventListener('click', () => resetDerivSimulator(selectedN));
+    document.getElementById('derivAutoBtn').addEventListener('click', () => {
+      if (derivAutoInterval) {
+        stopDerivAutoPlay();
+      } else {
+        if (currentDerivStep >= derivTraces[selectedN].length) {
+          resetDerivSimulator(selectedN);
+        }
+        document.getElementById('derivAutoBtn').textContent = 'Jeda';
+        derivAutoInterval = setInterval(advanceDerivStep, 900);
+      }
+    });
+    document.querySelectorAll('.deriv-target-btn').forEach((btn) => {
+      btn.addEventListener('click', () => resetDerivSimulator(Number(btn.dataset.n)));
+    });
+
+    resetDerivSimulator(2);
+
+    // =========================================================
+    // 4. BAGIAN 4: TURING MACHINE SIMULATOR FOR L = { a^n b^n c^n }
+    // =========================================================
+    // Transitions: `${state},${symbol}` -> { next, write, dir, log }
+    const tmTransitionTable = {
+      'q0,a': { next: 'q1', write: 'X', dir: 'R', log: 'Tandai "a" pertama menjadi "X", lalu geser Head ke Kanan (R) mencari "b".' },
+      'q0,Y': { next: 'q4', write: 'Y', dir: 'R', log: 'Semua huruf "a" sudah ditandai! Geser ke Kanan (R) memastikan sisa huruf sudah cocok.' },
+      'q1,a': { next: 'q1', write: 'a', dir: 'R', log: 'Lewati huruf "a" yang belum diproses ke Kanan (R).' },
+      'q1,Y': { next: 'q1', write: 'Y', dir: 'R', log: 'Lewati tanda "Y" ke Kanan (R).' },
+      'q1,b': { next: 'q2', write: 'Y', dir: 'R', log: 'Menemukan pasangan "b"! Ubah menjadi "Y", lalu lanjut ke Kanan (R) mencari "c".' },
+      'q2,b': { next: 'q2', write: 'b', dir: 'R', log: 'Lewati huruf "b" lainnya ke Kanan (R).' },
+      'q2,Z': { next: 'q2', write: 'Z', dir: 'R', log: 'Lewati tanda "Z" ke Kanan (R).' },
+      'q2,c': { next: 'q3', write: 'Z', dir: 'L', log: 'Menemukan pasangan "c"! Ubah menjadi "Z", lalu putar balik ke Kiri (L).' },
+      'q3,a': { next: 'q3', write: 'a', dir: 'L', log: 'Kembali ke Kiri (L) melewati "a".' },
+      'q3,b': { next: 'q3', write: 'b', dir: 'L', log: 'Kembali ke Kiri (L) melewati "b".' },
+      'q3,Y': { next: 'q3', write: 'Y', dir: 'L', log: 'Kembali ke Kiri (L) melewati tanda "Y".' },
+      'q3,Z': { next: 'q3', write: 'Z', dir: 'L', log: 'Kembali ke Kiri (L) melewati tanda "Z".' },
+      'q3,X': { next: 'q0', write: 'X', dir: 'R', log: 'Bertemu batas tanda "X"! Geser 1 langkah ke Kanan (R) untuk memproses "a" berikutnya.' },
+      'q4,Y': { next: 'q4', write: 'Y', dir: 'R', log: 'Memeriksa sisa tanda "Y" di pita ke Kanan (R).' },
+      'q4,Z': { next: 'q4', write: 'Z', dir: 'R', log: 'Memeriksa sisa tanda "Z" di pita ke Kanan (R).' },
+      'q4,_': { next: 'q_accept', write: '_', dir: 'R', log: 'Mencapai sel kosong (⊔) dan seluruh a, b, c berpasangan tepat! String ACCEPTED.' },
+    };
+
+    let tmCurrentInput = 'aabbcc';
+    let tmTapeArr = [];
+    let tmHeadIndex = 1;
+    let tmCurrentState = 'q0';
+    let tmStepCounter = 0;
+    let tmIsHalted = false;
+    let tmAutoTimer = null;
+
+    function setupTuringMachine(inputStr = tmCurrentInput) {
+      stopTMAutoPlay();
+      tmCurrentInput = inputStr;
+      tmTapeArr = ['_', ...inputStr.split(''), '_', '_'];
+      tmHeadIndex = 1;
+      tmCurrentState = 'q0';
+      tmStepCounter = 0;
+      tmIsHalted = false;
+
+      document.querySelectorAll('.tm-input-btn').forEach((btn) => {
+        if (btn.dataset.tm === inputStr) {
+          btn.className = 'tm-input-btn rounded-full bg-pinkAction px-4 py-2 font-mono text-xs font-bold text-white shadow-sm transition';
+        } else {
+          btn.className = 'tm-input-btn rounded-full border border-amber-300 bg-butterBg px-4 py-2 font-mono text-xs font-bold text-charcoal hover:bg-butterSoft transition';
+        }
+      });
+
+      renderTuringMachine('Mesin siap di state q0. Tekan "Eksekusi 1 Langkah" atau "Jalankan Otomatis".');
+    }
+
+    function renderTuringMachine(logText = null) {
+      const tapeContainer = document.getElementById('tmTapeCells');
+      tapeContainer.innerHTML = '';
+
+      tmTapeArr.forEach((sym, idx) => {
+        const isHead = idx === tmHeadIndex;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col items-center';
+
+        const pointer = document.createElement('div');
+        pointer.className = `mb-1.5 font-mono text-[11px] font-extrabold ${
+          isHead ? 'text-pinkDeep head-bob' : 'text-transparent select-none'
+        }`;
+        pointer.innerHTML = '&#9660; HEAD';
+
+        const cell = document.createElement('div');
+        let textColor = 'text-charcoal';
+        let cellBg = 'bg-white border-amber-200';
+
+        if (sym === 'X') {
+          textColor = 'text-pinkDeep';
+          cellBg = 'bg-pinkSoft/60 border-pinkMid';
+        } else if (sym === 'Y') {
+          textColor = 'text-amber-900';
+          cellBg = 'bg-butterSoft border-amber-300';
+        } else if (sym === 'Z') {
+          textColor = 'text-emerald-800';
+          cellBg = 'bg-emerald-50 border-emerald-300';
+        } else if (sym === '_') {
+          textColor = 'text-charcoalMuted/50';
+        }
+
+        if (isHead) {
+          cellBg = 'bg-pinkSoft border-pinkAction ring-4 ring-pinkMid/60 scale-105';
+        }
+
+        cell.className = `tape-cell flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl border-2 font-mono text-lg sm:text-xl font-extrabold shadow-sm ${cellBg} ${textColor}`;
+        cell.textContent = sym === '_' ? '⊔' : sym;
+
+        const indexTag = document.createElement('span');
+        indexTag.className = 'mt-1 font-mono text-[10px] font-semibold text-charcoalMuted';
+        indexTag.textContent = idx;
+
+        wrapper.appendChild(pointer);
+        wrapper.appendChild(cell);
+        wrapper.appendChild(indexTag);
+        tapeContainer.appendChild(wrapper);
+      });
+
+      const activeSym = tmTapeArr[tmHeadIndex] || '_';
+      document.getElementById('tmStateVal').textContent = tmCurrentState;
+      document.getElementById('tmReadVal').textContent = activeSym === '_' ? '⊔ (Blank)' : activeSym;
+      document.getElementById('tmStepVal').textContent = tmStepCounter;
+
+      const verdictCard = document.getElementById('tmVerdictCard');
+      const verdictVal = document.getElementById('tmVerdictVal');
+      const ruleFormula = document.getElementById('tmRuleFormula');
+      const stepBtn = document.getElementById('tmStepBtn');
+
+      if (tmCurrentState === 'q_accept') {
+        verdictCard.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-3.5';
+        verdictVal.textContent = 'ACCEPTED (Valid)';
+        verdictVal.className = 'mt-1 block font-mono text-sm sm:text-base font-extrabold text-emerald-700';
+        ruleFormula.textContent = 'HALT → q_accept (String Diterima)';
+        stepBtn.disabled = true;
+      } else if (tmCurrentState === 'q_reject') {
+        verdictCard.className = 'rounded-2xl border-2 border-pinkAction bg-pinkSoft p-3.5';
+        verdictVal.textContent = 'REJECTED (Ditolak)';
+        verdictVal.className = 'mt-1 block font-mono text-sm sm:text-base font-extrabold text-pinkDeep';
+        ruleFormula.textContent = 'HALT → q_reject (Pola Tidak Cocok)';
+        stepBtn.disabled = true;
+      } else {
+        verdictCard.className = 'rounded-2xl border border-amber-200 bg-butterBg p-3.5';
+        verdictVal.textContent = tmStepCounter === 0 ? 'Siap Uji' : 'Memproses...';
+        verdictVal.className = 'mt-1 block font-mono text-sm sm:text-base font-extrabold text-charcoal';
+        stepBtn.disabled = false;
+
+        const nextRule = tmTransitionTable[`${tmCurrentState},${activeSym}`];
+        const readStr = activeSym === '_' ? '⊔' : activeSym;
+        if (nextRule) {
+          const writeStr = nextRule.write === '_' ? '⊔' : nextRule.write;
+          ruleFormula.textContent = `δ(${tmCurrentState}, ${readStr}) = (${nextRule.next}, ${writeStr}, ${nextRule.dir})`;
+        } else {
+          ruleFormula.textContent = `δ(${tmCurrentState}, ${readStr}) = Tidak Ada Transisi → q_reject`;
+        }
+      }
+
+      if (logText) {
+        document.getElementById('tmLogMessage').textContent = logText;
+      }
+    }
+
+    function executeTMStep() {
+      if (tmIsHalted) return;
+
+      const currentSym = tmTapeArr[tmHeadIndex] || '_';
+      const lookupKey = `${tmCurrentState},${currentSym}`;
+      const rule = tmTransitionTable[lookupKey];
+
+      tmStepCounter++;
+
+      if (!rule) {
+        tmCurrentState = 'q_reject';
+        tmIsHalted = true;
+        stopTMAutoPlay();
+        const dispSym = currentSym === '_' ? '⊔' : currentSym;
+        renderTuringMachine(`Tidak ditemukan transisi untuk simbol "${dispSym}" pada state ${lookupKey.split(',')[0]}. Mesin berhenti: REJECTED!`);
+        return;
+      }
+
+      tmTapeArr[tmHeadIndex] = rule.write;
+      tmCurrentState = rule.next;
+
+      if (rule.dir === 'R') {
+        tmHeadIndex++;
+        if (tmHeadIndex >= tmTapeArr.length) tmTapeArr.push('_');
+      } else if (rule.dir === 'L') {
+        tmHeadIndex--;
+        if (tmHeadIndex < 0) {
+          tmTapeArr.unshift('_');
+          tmHeadIndex = 0;
+        }
+      }
+
+      if (tmCurrentState === 'q_accept' || tmCurrentState === 'q_reject') {
+        tmIsHalted = true;
+        stopTMAutoPlay();
+      }
+
+      renderTuringMachine(rule.log);
+    }
+
+    function stopTMAutoPlay() {
+      if (tmAutoTimer) {
+        clearInterval(tmAutoTimer);
+        tmAutoTimer = null;
+        document.getElementById('tmAutoBtn').textContent = 'Jalankan Otomatis';
+      }
+    }
+
+    document.getElementById('tmStepBtn').addEventListener('click', executeTMStep);
+    document.getElementById('tmResetBtn').addEventListener('click', () => setupTuringMachine(tmCurrentInput));
+    document.getElementById('tmAutoBtn').addEventListener('click', () => {
+      if (tmAutoTimer) {
+        stopTMAutoPlay();
+      } else {
+        if (tmIsHalted) setupTuringMachine(tmCurrentInput);
+        document.getElementById('tmAutoBtn').textContent = 'Jeda';
+        tmAutoTimer = setInterval(executeTMStep, 650);
+      }
+    });
+    document.querySelectorAll('.tm-input-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setupTuringMachine(btn.dataset.tm));
+    });
+
+    setupTuringMachine('aabbcc');
+  </script>
+</body>
+</html>
